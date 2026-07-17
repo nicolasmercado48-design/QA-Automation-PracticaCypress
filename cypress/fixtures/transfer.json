@@ -1,0 +1,8 @@
+{
+  "fromAccountId": "1",
+  "toAccountId": "2",
+  "expectedFromAccount": "Savings",
+  "expectedToAccount": "Checking",
+  "amount": "100",
+  "description": "Transferencia de prueba"
+}
