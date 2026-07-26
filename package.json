@@ -15,6 +15,9 @@
     "test:regression": "cypress run --e2e --env \"tags=@regression\"",
     "test:login": "cypress run --e2e --env \"tags=@login\"",
     "test:transfer": "cypress run --e2e --env \"tags=@transfer\"",
+    "test:pay-bills": "cypress run --e2e --env \"tags=@payBills\"",
+    "test:account-activity": "cypress run --e2e --env \"tags=@accountActivity\"",
+    "test:feedback": "cypress run --e2e --env \"tags=@feedback\"",
     "test:report": "cypress run --e2e"
   },
   "devDependencies": {

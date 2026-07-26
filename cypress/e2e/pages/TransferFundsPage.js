@@ -48,11 +48,45 @@ class TransferFundsPage {
       .should("have.value", description);
   }
 
+  enterAmount(amount) {
+    cy.get(this.selectors.amountInput)
+      .clear()
+      .type(String(amount))
+      .should("have.value", String(amount));
+  }
+
+  leaveAmountEmpty() {
+    cy.get(this.selectors.amountInput).clear().should("have.value", "");
+  }
+
   continueTransfer() {
     cy.get(this.selectors.submitButton)
       .should("be.visible")
       .and("be.enabled")
       .click();
+  }
+
+  assertAmountIsRequired() {
+    cy.location("pathname").should("eq", "/bank/transfer-funds.html");
+    cy.get(this.selectors.amountInput)
+      .should("match", ":invalid")
+      .then(($input) => {
+        expect($input[0].validity.valueMissing).to.eq(true);
+        expect($input[0].validationMessage).not.to.be.empty;
+      });
+  }
+
+  assertInvalidAmountReachesVerification(amount) {
+    cy.location("pathname").should("eq", "/bank/transfer-funds-verify.html");
+    cy.get(this.selectors.pageTitle)
+      .should("be.visible")
+      .and("contain.text", "Verify");
+    cy.get(this.selectors.amountInput)
+      .should("be.disabled")
+      .and("have.value", String(amount));
+    cy.get(this.selectors.submitButton)
+      .should("be.visible")
+      .and("be.enabled");
   }
 
   assertVerificationScreen(transfer) {
