@@ -1,119 +1,366 @@
 # Automatización E2E de Zero Bank
 
-Automatización E2E de inicio de sesión exitoso y transferencia de fondos con Cypress, Cucumber/Gherkin y Page Object Model.
+## Descripción
 
-## Estructura
+Proyecto de automatización end-to-end sobre el sitio de práctica
+[Zero Bank](http://zero.webappsecurity.com). La suite utiliza Cypress,
+Cucumber/Gherkin y Page Object Model para mantener separados los escenarios de
+negocio, sus pasos y los selectores de la interfaz.
+
+## Objetivo
+
+Validar los flujos principales y las validaciones observables de Zero Bank
+mediante pruebas independientes, repetibles y ejecutables tanto localmente como
+en integración continua.
+
+## Tecnologías utilizadas
+
+- Cypress 15.
+- Cucumber/Gherkin con `@badeball/cypress-cucumber-preprocessor`.
+- ESBuild.
+- Page Object Model.
+- Mochawesome para reportes HTML y JSON.
+- GitHub Actions.
+- Node.js y npm.
+
+## Funcionalidades automatizadas
+
+La cobertura está distribuida entre:
+
+- Login.
+- Transfer Funds.
+- Pay Bills.
+- Account Activity y Find Transactions.
+- Feedback.
+
+Incluye flujos exitosos, validaciones de campos obligatorios, credenciales
+incorrectas y pruebas de caracterización para defectos conocidos.
+
+## Cantidad total de escenarios
+
+La suite contiene **15 escenarios automatizados**. Todos forman parte de
+`@regression`; los flujos principales usan además `@smoke`.
+
+## Estructura principal del proyecto
 
 ```text
-cypress/
-├── e2e/
-│   ├── features/login.feature
-│   ├── features/transfer-funds.feature
-│   ├── pages/LoginPage.js
-│   ├── pages/TransferFundsPage.js
-│   ├── step_definitions/login.steps.js
-│   └── step_definitions/transfer-funds.steps.js
-├── fixtures/transfer.json
-└── support/e2e.js
+.
+├── .github/
+│   └── workflows/
+│       └── cypress-regression.yml
+├── cypress/
+│   ├── e2e/
+│   │   ├── features/
+│   │   │   ├── account-activity.feature
+│   │   │   ├── feedback.feature
+│   │   │   ├── login.feature
+│   │   │   ├── pay-bills.feature
+│   │   │   └── transfer-funds.feature
+│   │   ├── pages/
+│   │   └── step_definitions/
+│   ├── fixtures/
+│   └── support/
+├── cypress.config.js
+├── cypress.env.example.json
+├── package.json
+└── package-lock.json
 ```
 
-## Ejecución
+Los archivos `.feature` describen el comportamiento; los step definitions
+traducen cada paso a acciones y los Page Objects concentran selectores,
+interacciones y comprobaciones de página.
 
-Requisito: Node.js 22, 24 o 26+ (las versiones impares no están soportadas por la versión actual de Cucumber).
+## Requisitos previos
+
+- Git.
+- Node.js **22, 24 o 26+**, según el campo `engines` de `package.json`.
+- npm, incluido con Node.js.
+- Acceso a Internet.
+- Credenciales válidas del sitio Zero Bank.
+
+Verificar las versiones instaladas:
 
 ```bash
-npm ci
-npm run cy:run
+node --version
+npm --version
+git --version
 ```
 
-Para ejecutar en modo interactivo:
+No se recomienda usar una versión impar de Node.js no contemplada por el
+proyecto.
+
+## Instalación paso a paso
+
+1. Clonar el repositorio:
+
+   ```bash
+   git clone https://github.com/nicolasmercado48-design/QA-Automation-PracticaCypress.git
+   ```
+
+2. Entrar en la carpeta:
+
+   ```bash
+   cd QA-Automation-PracticaCypress
+   ```
+
+3. Verificar Node.js y npm:
+
+   ```bash
+   node --version
+   npm --version
+   ```
+
+4. Instalar exactamente las versiones resueltas en `package-lock.json`:
+
+   ```bash
+   npm ci
+   ```
+
+`npm ci` es la opción recomendada para una instalación nueva y para CI. Si se
+está desarrollando y es necesario actualizar el lockfile, puede usarse:
+
+```bash
+npm install
+```
+
+## Configuración de variables de entorno
+
+El archivo real `cypress.env.json` contiene credenciales locales y está
+ignorado por Git. Nunca debe subirse al repositorio.
+
+Después de clonar, copiar el archivo de ejemplo:
+
+Windows PowerShell:
+
+```powershell
+Copy-Item cypress.env.example.json cypress.env.json
+```
+
+Windows CMD:
+
+```cmd
+copy cypress.env.example.json cypress.env.json
+```
+
+macOS/Linux:
+
+```bash
+cp cypress.env.example.json cypress.env.json
+```
+
+Editar `cypress.env.json` y reemplazar ambos valores de ejemplo:
+
+```json
+{
+  "ZERO_BANK_USERNAME": "replace_with_valid_username",
+  "ZERO_BANK_PASSWORD": "replace_with_valid_password"
+}
+```
+
+Cypress también admite las variables de sistema equivalentes
+`CYPRESS_ZERO_BANK_USERNAME` y `CYPRESS_ZERO_BANK_PASSWORD`. No escribir
+credenciales reales en el README, código, fixtures o workflow.
+
+## Ejecución de pruebas
+
+Todos los comandos deben ejecutarse desde la raíz del proyecto y después de
+configurar las credenciales.
+
+## Ejecución en modo interactivo
+
+Abrir Cypress E2E:
 
 ```bash
 npm run cy:open
 ```
 
-Las credenciales no se guardan en el repositorio. Antes de ejecutar localmente, configurá las variables de entorno.
+En la interfaz, elegir un navegador y luego el archivo `.feature` que se desea
+ejecutar.
 
-PowerShell:
+## Ejecución headless
 
-```powershell
-$env:CYPRESS_ZERO_BANK_USERNAME="tu_usuario"
-$env:CYPRESS_ZERO_BANK_PASSWORD="tu_contraseña"
-```
-
-Bash:
+Ejecutar todos los archivos E2E sin interfaz:
 
 ```bash
-export CYPRESS_ZERO_BANK_USERNAME="tu_usuario"
-export CYPRESS_ZERO_BANK_PASSWORD="tu_contraseña"
+npm run cy:run
 ```
 
-### Ejecución por tags
+El alias equivalente disponible en el proyecto es:
 
-| Alcance | Comando |
-|---|---|
-| Todos los escenarios | `npm run test:all` |
-| Pruebas críticas | `npm run test:smoke` |
-| Regresión completa | `npm run test:regression` |
-| Login | `npm run test:login` |
-| Transferencias | `npm run test:transfer` |
+```bash
+npm run test:all
+```
 
-## Selectores inspeccionados
+## Ejecución de la regresión completa
 
-La aplicación no expone atributos `data-testid` en el formulario. Se eligieron los contratos más robustos disponibles:
+Ejecutar los 15 escenarios etiquetados con `@regression`:
 
-| Elemento | Selector | Motivo |
+```bash
+npm run test:regression
+```
+
+`npm test` ejecuta la misma regresión:
+
+```bash
+npm test
+```
+
+## Ejecución por etiquetas o módulos
+
+Los siguientes scripts existen en `package.json`:
+
+| Alcance | Etiqueta | Comando |
 |---|---|---|
-| Acceso desde inicio | `#signin_button` | ID único y semántico |
-| Usuario | `#user_login` | ID único; también existe `name="user_login"` |
-| Contraseña | `#user_password` | ID único; también existe `name="user_password"` |
-| Enviar | `input[name="submit"]` | No tiene ID; `name` es más estable que clases visuales |
-| Resumen de cuenta | `#account_summary_tab` | ID funcional y único |
-| Usuario autenticado | `#settingsBox` | ID único del contenedor del menú de sesión |
+| Flujos principales | `@smoke` | `npm run test:smoke` |
+| Regresión completa | `@regression` | `npm run test:regression` |
+| Login | `@login` | `npm run test:login` |
+| Transferencias | `@transfer` | `npm run test:transfer` |
+| Pago de facturas | `@payBills` | `npm run test:pay-bills` |
+| Actividad de cuenta | `@accountActivity` | `npm run test:account-activity` |
+| Feedback | `@feedback` | `npm run test:feedback` |
 
-No se usa XPath ni selectores posicionales.
+## Reportes Mochawesome
 
-### Transferencia de fondos
+Mochawesome está configurado en `cypress.config.js` y genera archivos HTML y
+JSON en:
 
-| Elemento | Selector | Motivo |
-|---|---|---|
-| Navegación Transfer Funds | `#transfer_funds_tab a` | ID funcional del tab; el enlace hijo ejecuta la navegación |
-| Cuenta de origen | `#tf_fromAccountId` | ID único del `<select>` |
-| Cuenta de destino | `#tf_toAccountId` | ID único del `<select>` |
-| Monto | `#tf_amount` | ID único del campo |
-| Descripción | `#tf_description` | ID único del campo |
-| Continue / Submit | `#btn_submit` | ID único reutilizado por cada pantalla |
-| Contenido de transferencia | `#transfer_funds_content` | ID único del flujo |
-| Mensaje exitoso | `#transfer_funds_content .alert-success` | Contenedor estable más clase semántica de éxito |
+```text
+cypress/reports/
+```
 
-## Decisiones importantes
+Como `overwrite` está desactivado, una ejecución con varios features puede
+generar varios archivos `mochawesome*.html`. Abrir el reporte deseado con el
+navegador o desde la terminal:
 
-- El Page Object concentra selectores, acciones y verificaciones propias de la página; los steps conservan el lenguaje de negocio.
-- Las credenciales se inyectan mediante `CYPRESS_ZERO_BANK_USERNAME` y `CYPRESS_ZERO_BANK_PASSWORD`; no se guardan en fixtures ni en el workflow.
-- La contraseña se escribe con `{ log: false }` para que no aparezca en el Command Log.
-- No hay `cy.wait()` fijo. Cypress espera y reintenta automáticamente las condiciones observables mediante `cy.location()` y `.should()`.
-- El éxito se valida con dos señales: la ruta protegida y un elemento funcional del resumen de cuentas. Además, se comprueba el usuario mostrado en la sesión.
+Windows PowerShell:
+
+```powershell
+Get-ChildItem cypress/reports/*.html
+Start-Process (Get-ChildItem cypress/reports/*.html |
+  Sort-Object LastWriteTime -Descending |
+  Select-Object -First 1).FullName
+```
+
+macOS:
+
+```bash
+open "$(ls -t cypress/reports/*.html | head -n 1)"
+```
+
+Linux:
+
+```bash
+xdg-open "$(ls -t cypress/reports/*.html | head -n 1)"
+```
+
+La carpeta de reportes está ignorada por Git y se vuelve a crear al ejecutar
+las pruebas.
+
+## Capturas y videos
+
+- Videos: `cypress/videos/`.
+- Capturas ante fallos: `cypress/screenshots/`.
+
+Ambas funciones están habilitadas en `cypress.config.js`. Estas carpetas son
+artefactos de ejecución y están ignoradas por Git.
 
 ## Integración continua con GitHub Actions
 
-La integración continua (CI) ejecuta automáticamente la regresión ante cambios del repositorio. Esto permite detectar fallos antes de integrar código en `main` y deja un historial centralizado de resultados.
+El workflow `.github/workflows/cypress-regression.yml` instala dependencias con
+`npm ci`, ejecuta `npm run test:regression` y publica reportes y evidencias como
+artifacts.
 
-El workflow `.github/workflows/cypress-regression.yml` se ejecuta:
+Se ejecuta:
 
-- ante cada `push` a `main`;
-- al abrir, reabrir o actualizar un Pull Request dirigido a `main`;
-- manualmente mediante **Actions > Cypress regression > Run workflow**;
-- los lunes, miércoles y viernes a las 09:00 de Argentina.
+- con cada `push` a `main`;
+- al abrir, reabrir o actualizar un pull request hacia `main`;
+- manualmente desde **Actions → Cypress regression → Run workflow**;
+- según la programación definida en el workflow.
 
-El repositorio debe tener configurados estos GitHub Actions Secrets desde **Settings > Secrets and variables > Actions**:
+Para una ejecución manual:
 
-- `ZERO_BANK_USERNAME`;
-- `ZERO_BANK_PASSWORD`.
+1. Abrir la pestaña **Actions** del repositorio.
+2. Elegir **Cypress regression**.
+3. Seleccionar **Run workflow**.
+4. Elegir la rama y confirmar la ejecución.
+5. Revisar el job y descargar los artifacts al finalizar.
 
-Por seguridad, GitHub no entrega estos secrets a workflows ejecutados desde Pull Requests provenientes de forks. En esos casos la regresión finalizará con el mensaje claro de variable faltante.
+Los secrets no se entregan a workflows de pull requests provenientes de forks.
 
-Cada ejecución puede consultarse en la pestaña **Actions** del repositorio. Si Cypress falla, el resumen del job muestra el error y, al final de la ejecución, la sección **Artifacts** ofrece las capturas y videos generados. Los artifacts se conservan durante 14 días.
+## Configuración de GitHub Secrets
 
-## Estado actual del entorno objetivo
+Crear estos dos repository secrets, sin el prefijo `CYPRESS_`:
 
-El 13 de julio de 2026 el formulario y sus selectores pudieron inspeccionarse, pero el envío válido redirigió a `https://zero.webappsecurity.com/auth/accept-certs.html`, donde el servidor respondió con `ERR_SSL_VERSION_OR_CIPHER_MISMATCH`. Esto es una limitación externa del sitio de demostración y puede impedir que el escenario termine aunque la automatización sea correcta. No se agregó ningún escenario negativo ni una excepción que oculte el fallo.
+- `ZERO_BANK_USERNAME`
+- `ZERO_BANK_PASSWORD`
+
+Ruta:
+
+**Settings → Secrets and variables → Actions → New repository secret**
+
+Crear cada secreto por separado con su valor real. El workflow los expone
+durante la ejecución como `CYPRESS_ZERO_BANK_USERNAME` y
+`CYPRESS_ZERO_BANK_PASSWORD`; sus valores no deben escribirse en archivos
+versionados.
+
+## Defectos conocidos de Zero Bank
+
+Tres escenarios tienen la etiqueta `@knownBug`. Son pruebas de caracterización:
+documentan el comportamiento defectuoso real del sitio y no errores del
+framework:
+
+- una transferencia con importe `0` llega a la pantalla de verificación con
+  `Submit` habilitado;
+- una transferencia con importe negativo también llega a verificación con
+  `Submit` habilitado;
+- un pago sin beneficiario muestra
+  `The payment was successfully submitted.`.
+
+Además, el login válido del sitio redirige a un endpoint HTTPS con cifrado
+obsoleto. La automatización conserva la sesión real por HTTP para poder validar
+las áreas protegidas.
+
+## Solución de problemas frecuentes
+
+### Faltan las credenciales
+
+Si aparece `Falta la variable CYPRESS_ZERO_BANK_USERNAME` o
+`CYPRESS_ZERO_BANK_PASSWORD`, confirmar que:
+
+- existe `cypress.env.json`;
+- tiene exactamente las claves `ZERO_BANK_USERNAME` y
+  `ZERO_BANK_PASSWORD`;
+- los valores de ejemplo fueron reemplazados;
+- el JSON no contiene comas finales.
+
+### Cypress no está instalado o no abre
+
+Ejecutar nuevamente:
+
+```bash
+npm ci
+npx cypress verify
+```
+
+En Windows, si `npm` está bloqueado por la política de PowerShell, ejecutar los
+mismos scripts desde CMD o usar `npm.cmd`.
+
+### Versión de Node.js no soportada
+
+Usar Node.js 22, 24 o 26+. Después de cambiar de versión, volver a ejecutar
+`npm ci`.
+
+### El sitio Zero Bank no responde
+
+La base URL es `http://zero.webappsecurity.com`. Es un sitio de práctica
+externo; una caída, lentitud o cambio en su contenido puede afectar la suite.
+Comprobar el acceso al sitio y reintentar cuando esté disponible.
+
+### No aparece el reporte
+
+El reporte se genera después de una ejecución Cypress. Confirmar que se haya
+ejecutado al menos `npm run test:regression` y revisar `cypress/reports/`.
+
+## Autor
+
+Nicolás Mercado.
