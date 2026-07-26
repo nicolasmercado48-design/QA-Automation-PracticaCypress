@@ -6,6 +6,15 @@ import { createEsbuildPlugin } from "@badeball/cypress-cucumber-preprocessor/esb
 export default defineConfig({
   video: true,
   screenshotOnRunFailure: true,
+   reporter: "mochawesome",
+
+  reporterOptions: {
+    reportDir: "cypress/reports",
+    overwrite: false,
+    html: true,
+    json: true,
+    quiet: false,
+  },
   e2e: {
     baseUrl: "http://zero.webappsecurity.com",
     specPattern: "cypress/e2e/features/**/*.feature",
