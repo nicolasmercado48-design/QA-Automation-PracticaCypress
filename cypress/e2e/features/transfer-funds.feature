@@ -1,11 +1,11 @@
 # language: en
-Feature: Transfer funds in Zero Bank
-  As an authenticated customer
-  I want to transfer money between my accounts
-  So that I can manage my funds through online banking
+Feature: Transferencia de fondos en Zero Bank
+  Como cliente autenticado
+  Quiero transferir dinero entre mis cuentas
+  Para gestionar mis fondos mediante la banca en línea
 
   @transfer @smoke @regression
-  Scenario: Transfer funds successfully between different accounts
+  Scenario: Transferir fondos correctamente entre cuentas diferentes
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When inicia sesión con credenciales válidas
@@ -19,7 +19,7 @@ Feature: Transfer funds in Zero Bank
     Then debe visualizar que la transferencia fue completada correctamente
 
   @transfer @regression
-  Scenario: Reject a transfer without an amount
+  Scenario: Rechazar una transferencia sin importe
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When inicia sesión con credenciales válidas
@@ -30,9 +30,9 @@ Feature: Transfer funds in Zero Bank
     And continúa con la transferencia
     Then la validación requerida debe impedir continuar la transferencia
 
-  # Known bug: Zero Bank allows invalid amounts to reach the verification step.
+  # Defecto conocido: Zero Bank permite que importes inválidos lleguen al paso de verificación.
   @transfer @regression @knownBug
-  Scenario: Allow a transfer with an amount equal to zero to reach verification
+  Scenario: Permitir que una transferencia con importe cero llegue a la verificación
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When inicia sesión con credenciales válidas
@@ -44,7 +44,7 @@ Feature: Transfer funds in Zero Bank
     Then la aplicación permite verificar la transferencia con importe "0"
 
   @transfer @regression @knownBug
-  Scenario: Allow a transfer with a negative amount to reach verification
+  Scenario: Permitir que una transferencia con importe negativo llegue a la verificación
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When inicia sesión con credenciales válidas

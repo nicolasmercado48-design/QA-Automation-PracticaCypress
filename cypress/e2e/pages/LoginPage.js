@@ -1,4 +1,6 @@
-class LoginPage {
+import { BasePage } from "./BasePage";
+
+class LoginPage extends BasePage {
   selectors = {
     homeSignInButton: "#signin_button",
     usernameInput: "#user_login",
@@ -11,28 +13,28 @@ class LoginPage {
   };
 
   visitHome() {
-    cy.visit("/index.html");
+    this.visit("/index.html");
     cy.get(this.selectors.homeSignInButton)
       .should("be.visible")
       .and("be.enabled");
   }
 
   openLoginForm() {
-    cy.get(this.selectors.homeSignInButton).click();
-    cy.location("pathname").should("eq", "/login.html");
+    this.click(this.selectors.homeSignInButton);
+    this.assertPathname("/login.html");
   }
 
   assertLoginFormIsVisible() {
-    cy.get(this.selectors.usernameInput).should("be.visible");
-    cy.get(this.selectors.passwordInput).should("be.visible");
+    this.assertVisible(this.selectors.usernameInput);
+    this.assertVisible(this.selectors.passwordInput);
     cy.get(this.selectors.submitButton)
       .should("be.visible")
       .and("be.enabled");
   }
 
   login(username, password) {
-    cy.get(this.selectors.usernameInput).clear().type(username);
-    cy.get(this.selectors.passwordInput).clear().type(password, {
+    this.clearAndType(this.selectors.usernameInput, username);
+    this.clearAndType(this.selectors.passwordInput, password, {
       log: false,
     });
     cy.request({ method: "GET", url: "/login.html", log: false }).then(
@@ -66,8 +68,8 @@ class LoginPage {
   }
 
   loginWithInvalidCredentials(username, password) {
-    cy.get(this.selectors.usernameInput).clear().type(username);
-    cy.get(this.selectors.passwordInput).clear().type(password, { log: false });
+    this.clearAndType(this.selectors.usernameInput, username);
+    this.clearAndType(this.selectors.passwordInput, password, { log: false });
     cy.get(this.selectors.submitButton).click();
   }
 
@@ -78,8 +80,8 @@ class LoginPage {
   }
 
   assertLoginWasRejected() {
-    cy.location("pathname").should("eq", "/login.html");
-    cy.get(this.selectors.loginForm).should("be.visible");
+    this.assertPathname("/login.html");
+    this.assertVisible(this.selectors.loginForm);
     cy.get(this.selectors.accountSummaryTab).should("not.exist");
     cy.get(this.selectors.errorMessage)
       .should("be.visible")
@@ -87,10 +89,8 @@ class LoginPage {
   }
 
   assertSuccessfulLogin() {
-    cy.location("pathname").should("eq", "/bank/account-summary.html");
-    cy.get(this.selectors.accountSummaryTab)
-      .should("be.visible")
-      .and("contain.text", "Account Summary");
+    this.assertPathname("/bank/account-summary.html");
+    this.assertContainsText(this.selectors.accountSummaryTab, "Account Summary");
   }
 
   assertLoggedInUser(username) {

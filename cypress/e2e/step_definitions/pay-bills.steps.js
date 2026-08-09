@@ -1,33 +1,33 @@
 import { When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import { payBillsPage } from "../pages/PayBillsPage.js";
 
-const validPayment = {
-  payee: "sprint",
-  account: "1",
-  amount: "1.25",
-  date: "2026-07-27",
-  description: "Pago de prueba automatizado",
-};
-
 When("accede al pago de beneficiarios guardados", () => {
   payBillsPage.openSavedPayee();
 });
 
 When("completa todos los datos válidos del pago", () => {
-  payBillsPage.fillPayment(validPayment);
+  cy.fixture("paymentData").then(({ validPayment }) => {
+    payBillsPage.fillPayment(validPayment);
+  });
 });
 
 When("completa el pago sin importe", () => {
-  payBillsPage.fillPayment({ ...validPayment, amount: undefined });
+  cy.fixture("paymentData").then(({ validPayment }) => {
+    payBillsPage.fillPayment({ ...validPayment, amount: undefined });
+  });
 });
 
 When("completa el pago sin fecha", () => {
-  payBillsPage.fillPayment({ ...validPayment, date: undefined });
+  cy.fixture("paymentData").then(({ validPayment }) => {
+    payBillsPage.fillPayment({ ...validPayment, date: undefined });
+  });
 });
 
 When("completa el pago sin seleccionar un beneficiario", () => {
-  payBillsPage.fillPayment({ ...validPayment, payee: null });
-  payBillsPage.clearPayeeSelection();
+  cy.fixture("paymentData").then(({ validPayment }) => {
+    payBillsPage.fillPayment({ ...validPayment, payee: null });
+    payBillsPage.clearPayeeSelection();
+  });
 });
 
 When("envía el pago", () => {

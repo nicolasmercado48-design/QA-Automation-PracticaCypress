@@ -1,4 +1,6 @@
-class AccountActivityPage {
+import { BasePage } from "./BasePage";
+
+class AccountActivityPage extends BasePage {
   selectors = {
     accountActivityTab: "#account_activity_tab a",
     tabs: "#tabs",
@@ -11,17 +13,56 @@ class AccountActivityPage {
   };
 
   open() {
-    cy.get(this.selectors.accountActivityTab).should("be.visible").click();
-    cy.location("pathname").should("eq", "/bank/account-activity.html");
-    cy.get(this.selectors.pageTitle)
-      .should("be.visible")
-      .and("contain.text", "Show Transactions");
+    this.click(this.selectors.accountActivityTab);
+    this.assertPathname("/bank/account-activity.html");
+    this.assertContainsText(this.selectors.pageTitle, "Show Transactions");
   }
 
   selectAccount(accountId) {
-    cy.get(this.selectors.accountSelect)
-      .select(accountId)
-      .should("have.value", accountId);
+    this.selectOption(this.selectors.accountSelect, accountId);
+  }
+
+  mockEmptyTransactions() {
+    cy.intercept(
+      "POST",
+      "/bank/account-activity-show-transactions.html",
+      {
+        statusCode: 200,
+        headers: { "content-type": "text/html;charset=UTF-8" },
+        body: `
+          <table class="table table-condensed table-hover">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Deposit</th>
+                <th>Withdrawal</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        `,
+      },
+    ).as("emptyTransactionsMock");
+  }
+
+  waitForEmptyTransactionsMock() {
+    cy.wait("@emptyTransactionsMock")
+      .its("response.statusCode")
+      .should("eq", 200);
+  }
+
+  assertEmptyTransactionsTable() {
+    cy.get(this.selectors.transactionsTable).should("be.visible");
+    cy.get(`${this.selectors.transactionsTable} thead`)
+      .should("contain.text", "Date")
+      .and("contain.text", "Description")
+      .and("contain.text", "Deposit")
+      .and("contain.text", "Withdrawal");
+    cy.get(`${this.selectors.transactionsTable} tbody`)
+      .should("exist")
+      .children("tr")
+      .should("have.length", 0);
   }
 
   assertTransactionsAreVisible() {
@@ -39,13 +80,11 @@ class AccountActivityPage {
       .contains("a", "Find Transactions")
       .should("be.visible")
       .click();
-    cy.get(this.selectors.pageTitle)
-      .should("be.visible")
-      .and("contain.text", "Find Transactions");
+    this.assertContainsText(this.selectors.pageTitle, "Find Transactions");
   }
 
   filterByType(type) {
-    cy.get(this.selectors.typeSelect).select(type).should("have.value", type);
+    this.selectOption(this.selectors.typeSelect, type);
     cy.get(this.selectors.findButton).should("be.visible").click();
   }
 

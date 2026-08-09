@@ -3,5 +3,9 @@ cypress/screenshots/
 cypress/videos/
 cypress/downloads/
 cypress/reports/
+allure-results/
+allure-report/
 .DS_Store
 cypress.env.json
+# Playwright MCP local files
+.playwright-mcp/

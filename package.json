@@ -12,20 +12,26 @@
     "test": "npm run test:regression",
     "test:all": "npm run cy:run",
     "test:smoke": "cypress run --e2e --env \"tags=@smoke\"",
+    "allure:clean": "node -e \"const fs=require('node:fs'); for (const path of ['allure-results','allure-report']) fs.rmSync(path,{recursive:true,force:true})\"",
+    "pretest:regression": "npm run allure:clean",
     "test:regression": "cypress run --e2e --env \"tags=@regression\"",
     "test:login": "cypress run --e2e --env \"tags=@login\"",
     "test:transfer": "cypress run --e2e --env \"tags=@transfer\"",
     "test:pay-bills": "cypress run --e2e --env \"tags=@payBills\"",
     "test:account-activity": "cypress run --e2e --env \"tags=@accountActivity\"",
     "test:feedback": "cypress run --e2e --env \"tags=@feedback\"",
-    "test:report": "cypress run --e2e"
+    "allure:generate": "allure generate allure-results --output allure-report",
+    "allure:open": "allure open allure-report",
+    "test:report": "npm run test:regression && npm run allure:generate"
   },
   "devDependencies": {
     "@badeball/cypress-cucumber-preprocessor": "26.0.0",
     "@bahmutov/cypress-esbuild-preprocessor": "2.2.8",
+    "allure": "^3.14.3",
+    "allure-cypress": "^3.10.2",
     "cypress": "^15.18.1",
-    "esbuild": "^0.25.0",
-    "mochawesome": "^7.1.4"
+    "cypress-on-fix": "^1.1.0",
+    "esbuild": "^0.25.0"
   },
   "cypress-cucumber-preprocessor": {
     "stepDefinitions": "cypress/e2e/step_definitions/**/*.js"

@@ -19,7 +19,7 @@ en integración continua.
 - Cucumber/Gherkin con `@badeball/cypress-cucumber-preprocessor`.
 - ESBuild.
 - Page Object Model.
-- Mochawesome para reportes HTML y JSON.
+- Allure Report para resultados de ejecución y reportes HTML.
 - GitHub Actions.
 - Node.js y npm.
 
@@ -219,42 +219,41 @@ Los siguientes scripts existen en `package.json`:
 | Actividad de cuenta | `@accountActivity` | `npm run test:account-activity` |
 | Feedback | `@feedback` | `npm run test:feedback` |
 
-## Reportes Mochawesome
+## Reportes Allure
 
-Mochawesome está configurado en `cypress.config.js` y genera archivos HTML y
-JSON en:
+La integración `allure-cypress` genera los datos de cada ejecución en:
 
 ```text
-cypress/reports/
+allure-results/
 ```
 
-Como `overwrite` está desactivado, una ejecución con varios features puede
-generar varios archivos `mochawesome*.html`. Abrir el reporte deseado con el
-navegador o desde la terminal:
-
-Windows PowerShell:
-
-```powershell
-Get-ChildItem cypress/reports/*.html
-Start-Process (Get-ChildItem cypress/reports/*.html |
-  Sort-Object LastWriteTime -Descending |
-  Select-Object -First 1).FullName
-```
-
-macOS:
+Antes de la regresión se eliminan los resultados y reportes anteriores para
+evitar que distintas ejecuciones se mezclen. Para generar el reporte HTML a
+partir de los resultados actuales:
 
 ```bash
-open "$(ls -t cypress/reports/*.html | head -n 1)"
+npm run allure:generate
 ```
 
-Linux:
+El reporte se crea en:
+
+```text
+allure-report/
+```
+
+Para visualizarlo mediante el servidor local de Allure:
 
 ```bash
-xdg-open "$(ls -t cypress/reports/*.html | head -n 1)"
+npm run allure:open
 ```
 
-La carpeta de reportes está ignorada por Git y se vuelve a crear al ejecutar
-las pruebas.
+También se puede ejecutar la regresión y generar el reporte en un único paso:
+
+```bash
+npm run test:report
+```
+
+Las carpetas `allure-results/` y `allure-report/` están ignoradas por Git.
 
 ## Capturas y videos
 
@@ -267,8 +266,9 @@ artefactos de ejecución y están ignoradas por Git.
 ## Integración continua con GitHub Actions
 
 El workflow `.github/workflows/cypress-regression.yml` instala dependencias con
-`npm ci`, ejecuta `npm run test:regression` y publica reportes y evidencias como
-artifacts.
+`npm ci`, ejecuta `npm run test:regression`, genera el reporte Allure y publica
+como artifacts separados `allure-report/`, `allure-results/` y las evidencias
+de Cypress.
 
 Se ejecuta:
 
@@ -358,8 +358,9 @@ Comprobar el acceso al sitio y reintentar cuando esté disponible.
 
 ### No aparece el reporte
 
-El reporte se genera después de una ejecución Cypress. Confirmar que se haya
-ejecutado al menos `npm run test:regression` y revisar `cypress/reports/`.
+Confirmar que `npm run test:regression` haya creado `allure-results/` y luego
+ejecutar `npm run allure:generate`. El reporte debe quedar en `allure-report/` y
+puede visualizarse con `npm run allure:open`.
 
 ## Autor
 

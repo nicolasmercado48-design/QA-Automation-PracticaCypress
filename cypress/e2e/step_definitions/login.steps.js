@@ -1,17 +1,6 @@
 import { Given, When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import { loginPage } from "../pages/LoginPage.js";
-
-const getRequiredCypressEnv = (name) => {
-  const value = Cypress.env(name);
-
-  if (!value) {
-    throw new Error(
-      `Falta la variable CYPRESS_${name}. Configurala antes de ejecutar las pruebas.`,
-    );
-  }
-
-  return String(value);
-};
+import { getRequiredCypressEnv } from "../../helpers/cypressEnv.js";
 
 Given("que el usuario abre la página principal de Zero Bank", () => {
   loginPage.visitHome();
