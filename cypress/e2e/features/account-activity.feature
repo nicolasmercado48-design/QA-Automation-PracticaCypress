@@ -1,10 +1,10 @@
-Feature: Review account activity in Zero Bank
-  As an authenticated customer
-  I want to review and filter account transactions
-  So that I can understand my account activity
+Feature: Consulta de actividad de cuentas en Zero Bank
+  Como cliente autenticado
+  Quiero consultar y filtrar los movimientos de mis cuentas
+  Para comprender la actividad de mis cuentas
 
   @accountActivity @regression
-  Scenario: Review the activity of an available account
+  Scenario: Consultar la actividad de una cuenta disponible
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When inicia sesión con credenciales válidas
@@ -14,7 +14,7 @@ Feature: Review account activity in Zero Bank
     Then debe visualizar la tabla de movimientos de la cuenta
 
   @accountActivity @regression
-  Scenario: Filter account movements by transaction type
+  Scenario: Filtrar movimientos de una cuenta por tipo de transacción
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When inicia sesión con credenciales válidas

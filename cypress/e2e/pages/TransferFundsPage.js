@@ -1,4 +1,6 @@
-class TransferFundsPage {
+import { BasePage } from "./BasePage";
+
+class TransferFundsPage extends BasePage {
   selectors = {
     transferFundsTab: "#transfer_funds_tab a",
     transferFundsContent: "#transfer_funds_content",
@@ -12,14 +14,13 @@ class TransferFundsPage {
   };
 
   open() {
-    cy.get(this.selectors.transferFundsTab)
-      .should("be.visible")
-      .click();
+    this.click(this.selectors.transferFundsTab);
 
-    cy.location("pathname").should("eq", "/bank/transfer-funds.html");
-    cy.get(this.selectors.pageTitle)
-      .should("be.visible")
-      .and("contain.text", "Transfer Money & Make Payments");
+    this.assertPathname("/bank/transfer-funds.html");
+    this.assertContainsText(
+      this.selectors.pageTitle,
+      "Transfer Money & Make Payments",
+    );
   }
 
   selectAccounts(fromAccountId, toAccountId) {
@@ -27,31 +28,21 @@ class TransferFundsPage {
       throw new Error("La cuenta de origen debe ser diferente de la cuenta de destino.");
     }
 
-    cy.get(this.selectors.fromAccountSelect)
-      .select(fromAccountId)
-      .should("have.value", fromAccountId);
+    this.selectOption(this.selectors.fromAccountSelect, fromAccountId);
 
-    cy.get(this.selectors.toAccountSelect)
-      .select(toAccountId)
-      .should("have.value", toAccountId);
+    this.selectOption(this.selectors.toAccountSelect, toAccountId);
   }
 
   enterTransferDetails(amount, description) {
-    cy.get(this.selectors.amountInput)
-      .clear()
-      .type(amount)
+    this.clearAndType(this.selectors.amountInput, amount)
       .should("have.value", amount);
 
-    cy.get(this.selectors.descriptionInput)
-      .clear()
-      .type(description)
+    this.clearAndType(this.selectors.descriptionInput, description)
       .should("have.value", description);
   }
 
   enterAmount(amount) {
-    cy.get(this.selectors.amountInput)
-      .clear()
-      .type(String(amount))
+    this.clearAndType(this.selectors.amountInput, String(amount))
       .should("have.value", String(amount));
   }
 
@@ -67,7 +58,7 @@ class TransferFundsPage {
   }
 
   assertAmountIsRequired() {
-    cy.location("pathname").should("eq", "/bank/transfer-funds.html");
+    this.assertPathname("/bank/transfer-funds.html");
     cy.get(this.selectors.amountInput)
       .should("match", ":invalid")
       .then(($input) => {
@@ -77,10 +68,8 @@ class TransferFundsPage {
   }
 
   assertInvalidAmountReachesVerification(amount) {
-    cy.location("pathname").should("eq", "/bank/transfer-funds-verify.html");
-    cy.get(this.selectors.pageTitle)
-      .should("be.visible")
-      .and("contain.text", "Verify");
+    this.assertPathname("/bank/transfer-funds-verify.html");
+    this.assertContainsText(this.selectors.pageTitle, "Verify");
     cy.get(this.selectors.amountInput)
       .should("be.disabled")
       .and("have.value", String(amount));
@@ -90,10 +79,8 @@ class TransferFundsPage {
   }
 
   assertVerificationScreen(transfer) {
-    cy.location("pathname").should("eq", "/bank/transfer-funds-verify.html");
-    cy.get(this.selectors.pageTitle)
-      .should("be.visible")
-      .and("contain.text", "Verify");
+    this.assertPathname("/bank/transfer-funds-verify.html");
+    this.assertContainsText(this.selectors.pageTitle, "Verify");
     cy.get(this.selectors.fromAccountSelect)
       .should("be.disabled")
       .and("have.value", transfer.expectedFromAccount);
@@ -116,10 +103,8 @@ class TransferFundsPage {
   }
 
   assertTransferWasSuccessful(transfer) {
-    cy.location("pathname").should("eq", "/bank/transfer-funds-confirm.html");
-    cy.get(this.selectors.pageTitle)
-      .should("be.visible")
-      .and("contain.text", "Confirm");
+    this.assertPathname("/bank/transfer-funds-confirm.html");
+    this.assertContainsText(this.selectors.pageTitle, "Confirm");
     cy.get("#transfer_funds_content .alert-success")
       .should("be.visible")
       .and("contain.text", "You successfully submitted your transaction.");

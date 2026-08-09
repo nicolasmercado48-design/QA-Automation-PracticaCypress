@@ -1,6 +1,9 @@
-class PayBillsPage {
+import { BasePage } from "./BasePage";
+
+class PayBillsPage extends BasePage {
   selectors = {
     payBillsTab: "#pay_bills_tab a",
+    tabs: "#tabs",
     pageTitle: "#tabs h2",
     payeeSelect: "#sp_payee",
     accountSelect: "#sp_account",
@@ -10,14 +13,78 @@ class PayBillsPage {
     payButton: "#pay_saved_payees",
     alertContainer: "#alert_container",
     alertContent: "#alert_content",
+    purchaseCurrencyTitle: "#ui-tabs-3 h2",
+    currencySelect: "#pc_currency",
+    purchaseAmountInput: "#pc_amount",
+    amountInDollarsRadio: "#pc_inDollars_true",
+    calculateCostsButton: "#pc_calculate_costs",
+    sellRate: "#sp_sell_rate",
+    conversionAmount: "#pc_conversion_amount",
   };
 
   openSavedPayee() {
-    cy.get(this.selectors.payBillsTab).should("be.visible").click();
-    cy.location("pathname").should("eq", "/bank/pay-bills.html");
-    cy.get(this.selectors.pageTitle)
+    this.click(this.selectors.payBillsTab);
+    this.assertPathname("/bank/pay-bills.html");
+    this.assertContainsText(
+      this.selectors.pageTitle,
+      "Make payments to your saved payees",
+    );
+  }
+
+  openPurchaseForeignCurrency() {
+    this.openSavedPayee();
+    cy.get(this.selectors.tabs)
+      .contains("a", "Purchase Foreign Currency")
       .should("be.visible")
-      .and("contain.text", "Make payments to your saved payees");
+      .click();
+    this.assertContainsText(
+      this.selectors.purchaseCurrencyTitle,
+      "Purchase foreign currency cash",
+    );
+  }
+
+  mockConversionRate() {
+    cy.intercept(
+      "POST",
+      "/bank/pay-bills-conversion-rate-for-currency.html",
+      {
+        statusCode: 200,
+        headers: { "content-type": "application/json;charset=UTF-8" },
+        body: { data: [2.5] },
+      },
+    ).as("conversionRateMock");
+  }
+
+  selectCurrency(currencyId) {
+    this.selectOption(this.selectors.currencySelect, currencyId);
+  }
+
+  waitForConversionRateMock() {
+    cy.wait("@conversionRateMock")
+      .its("response.statusCode")
+      .should("eq", 200);
+  }
+
+  enterPurchaseAmountInDollars(amount) {
+    this.clearAndType(this.selectors.purchaseAmountInput, amount)
+      .should("have.value", amount);
+    cy.get(this.selectors.amountInDollarsRadio).check().should("be.checked");
+  }
+
+  calculateConversion() {
+    cy.get(this.selectors.calculateCostsButton)
+      .should("be.visible")
+      .and("be.enabled")
+      .click();
+  }
+
+  assertControlledConversionRate() {
+    cy.get(this.selectors.sellRate)
+      .should("be.visible")
+      .and("contain.text", "2.5");
+    cy.get(this.selectors.conversionAmount)
+      .should("be.visible")
+      .and("not.be.empty");
   }
 
   fillPayment({
@@ -28,25 +95,19 @@ class PayBillsPage {
     description,
   }) {
     if (payee !== null) {
-      cy.get(this.selectors.payeeSelect).select(payee).should("have.value", payee);
+      this.selectOption(this.selectors.payeeSelect, payee);
     }
-    cy.get(this.selectors.accountSelect)
-      .select(account)
-      .should("have.value", account);
+    this.selectOption(this.selectors.accountSelect, account);
     if (amount !== undefined) {
-      cy.get(this.selectors.amountInput)
-        .clear()
-        .type(amount)
+      this.clearAndType(this.selectors.amountInput, amount)
         .should("have.value", amount);
     }
     if (date !== undefined) {
-      cy.get(this.selectors.dateInput)
-        .clear()
-        .type(`${date}{esc}`)
+      this.clearAndType(this.selectors.dateInput, `${date}{esc}`)
         .should("have.value", date);
     }
     if (description) {
-      cy.get(this.selectors.descriptionInput).clear().type(description);
+      this.clearAndType(this.selectors.descriptionInput, description);
     }
   }
 
@@ -73,7 +134,7 @@ class PayBillsPage {
   }
 
   assertRequiredFieldPreventsPayment(selector) {
-    cy.location("pathname").should("eq", "/bank/pay-bills.html");
+    this.assertPathname("/bank/pay-bills.html");
     cy.get(selector)
       .should("match", ":invalid")
       .then(($input) => {

@@ -1,10 +1,10 @@
-Feature: Log in to Zero Bank
-  As a registered customer
-  I want to log in with valid credentials
-  So that I can access my account summary
+Feature: Inicio de sesión en Zero Bank
+  Como cliente registrado
+  Quiero iniciar sesión con credenciales válidas
+  Para acceder al resumen de mis cuentas
 
   @login @smoke @regression
-  Scenario: Log in successfully
+  Scenario: Iniciar sesión correctamente
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When inicia sesión con credenciales válidas
@@ -12,21 +12,21 @@ Feature: Log in to Zero Bank
     And debe visualizar su nombre de usuario en la sesión
 
   @login @regression
-  Scenario: Reject login with an incorrect password
+  Scenario: Rechazar el inicio de sesión con contraseña incorrecta
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When inicia sesión con un usuario válido y una contraseña incorrecta
     Then el acceso debe ser rechazado con el mensaje real de credenciales incorrectas
 
   @login @regression
-  Scenario: Reject login with an incorrect username
+  Scenario: Rechazar el inicio de sesión con usuario incorrecto
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When inicia sesión con un usuario inexistente y una contraseña de prueba
     Then el acceso debe ser rechazado con el mensaje real de credenciales incorrectas
 
   @login @regression
-  Scenario: Reject login with empty username and password
+  Scenario: Rechazar el inicio de sesión con usuario y contraseña vacíos
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When intenta iniciar sesión sin completar las credenciales

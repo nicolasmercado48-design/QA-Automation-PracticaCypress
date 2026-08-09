@@ -1,4 +1,6 @@
-class FeedbackPage {
+import { BasePage } from "./BasePage";
+
+class FeedbackPage extends BasePage {
   selectors = {
     feedbackLink: "#feedback",
     pageTitle: "#feedback-title",
@@ -10,18 +12,16 @@ class FeedbackPage {
   };
 
   open() {
-    cy.get(this.selectors.feedbackLink).should("be.visible").click();
-    cy.location("pathname").should("eq", "/feedback.html");
-    cy.get(this.selectors.pageTitle)
-      .should("be.visible")
-      .and("contain.text", "Feedback");
+    this.click(this.selectors.feedbackLink);
+    this.assertPathname("/feedback.html");
+    this.assertContainsText(this.selectors.pageTitle, "Feedback");
   }
 
   completeForm({ name, email, subject, comment }) {
-    cy.get(this.selectors.nameInput).type(name);
-    cy.get(this.selectors.emailInput).type(email);
-    cy.get(this.selectors.subjectInput).type(subject);
-    cy.get(this.selectors.commentInput).type(comment);
+    this.typeText(this.selectors.nameInput, name);
+    this.typeText(this.selectors.emailInput, email);
+    this.typeText(this.selectors.subjectInput, subject);
+    this.typeText(this.selectors.commentInput, comment);
   }
 
   submit() {
@@ -29,10 +29,8 @@ class FeedbackPage {
   }
 
   assertFeedbackWasSent(name) {
-    cy.location("pathname").should("eq", "/sendFeedback.html");
-    cy.get(this.selectors.pageTitle)
-      .should("be.visible")
-      .and("contain.text", "Feedback");
+    this.assertPathname("/sendFeedback.html");
+    this.assertContainsText(this.selectors.pageTitle, "Feedback");
     cy.contains(`Thank you for your comments, ${name}.`).should("be.visible");
   }
 }

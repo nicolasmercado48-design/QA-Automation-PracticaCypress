@@ -1,0 +1,9 @@
+{
+  "validPayment": {
+    "payee": "sprint",
+    "account": "1",
+    "amount": "1.25",
+    "date": "2026-07-27",
+    "description": "Pago de prueba automatizado"
+  }
+}

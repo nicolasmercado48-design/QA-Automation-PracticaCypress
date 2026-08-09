@@ -1,10 +1,10 @@
-Feature: Pay bills in Zero Bank
-  As an authenticated customer
-  I want to pay saved beneficiaries
-  So that I can manage my bills online
+Feature: Pago de facturas en Zero Bank
+  Como cliente autenticado
+  Quiero pagar a beneficiarios guardados
+  Para gestionar mis facturas en línea
 
   @payBills @smoke @regression
-  Scenario: Pay a saved beneficiary successfully
+  Scenario: Pagar correctamente a un beneficiario guardado
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When inicia sesión con credenciales válidas
@@ -15,7 +15,7 @@ Feature: Pay bills in Zero Bank
     Then debe visualizar la confirmación real del pago
 
   @payBills @regression
-  Scenario: Reject a saved beneficiary payment without an amount
+  Scenario: Rechazar un pago a un beneficiario guardado sin importe
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When inicia sesión con credenciales válidas
@@ -26,7 +26,7 @@ Feature: Pay bills in Zero Bank
     Then la validación requerida debe impedir el pago sin importe
 
   @payBills @regression
-  Scenario: Reject a saved beneficiary payment without a date
+  Scenario: Rechazar un pago a un beneficiario guardado sin fecha
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When inicia sesión con credenciales válidas
@@ -36,9 +36,9 @@ Feature: Pay bills in Zero Bank
     And envía el pago
     Then la validación requerida debe impedir el pago sin fecha
 
-  # Known bug: Zero Bank reports a successful payment without a selected payee.
+  # Defecto conocido: Zero Bank informa un pago exitoso sin un beneficiario seleccionado.
   @payBills @regression @knownBug
-  Scenario: Allow a payment without selecting a beneficiary
+  Scenario: Permitir un pago sin seleccionar un beneficiario
     Given que el usuario abre la página principal de Zero Bank
     And accede al formulario de inicio de sesión
     When inicia sesión con credenciales válidas
